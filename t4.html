@@ -1,0 +1,12 @@
+<!doctype html>
+<html><body><div id="r">T4-START</div><script>
+var L=[];function log(s){L.push(s);document.getElementById('r').textContent='T4 '+L.join(' | ');}
+function tm(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error('timeout'))},ms)})]);}
+var T=[['closed1','http://127.0.0.1:1/'],['closed9','http://127.0.0.1:9/'],['blackhole','http://10.255.255.1:81/'],['imds','http://169.254.169.254/'],['ctrl','http://example.com/']];
+(async function(){
+ for(var i=0;i<T.length;i++){
+  try{await tm(fetch(T[i][1],{mode:'no-cors'}),3000);log(T[i][0]+'=OK');}catch(e){log(T[i][0]+'=ERR');}
+ }
+ log('END');
+})();
+</script></body></html>
