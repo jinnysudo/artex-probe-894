@@ -1,0 +1,27 @@
+<!doctype html>
+<html><body><pre id="out">start</pre>
+<script>
+var out=document.getElementById('out');var L=[];
+function log(s){L.push(s);out.textContent=L.join('\n');}
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzY2hvdHRoamdsamJ4amVyY3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTAxMTI0NzYsImV4cCI6MjAyNTY4ODQ3Nn0.3pZ7fQ9qWjBcX-oSLJ37P4D9ojrdTF1zdI1B4ONcxrE';
+var C=[];
+C.push(['statically-https','https://cdn.statically.io/gh/jinnysudo/artex-probe-894/main/t.html']);
+C.push(['statically-http','http://cdn.statically.io/gh/jinnysudo/artex-probe-894/main/t.html']);
+C.push(['htmlpreview-http','http://htmlpreview.github.io/?https://raw.githubusercontent.com/jinnysudo/artex-probe-894/main/t.html']);
+function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;var v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});}
+(async function(){
+ var r=await fetch('https://api.getalai.com/auth/v1/signup',{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json'},body:'{}'});
+ var j=await r.json();var tok=j.access_token;log('token '+(tok?tok.length:'NONE'));
+ if(!tok)return;
+ for(var i=0;i<C.length;i++){
+  var name=C[i][0];
+  var body='url='+encodeURIComponent(C[i][1])+'&presentation_id='+uuid();
+  try{
+   var r2=await fetch('https://alai-standalone-backend.getalai.com/fetch-website-content',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/x-www-form-urlencoded'},body:body});
+   var t2=await r2.text();
+   log('### '+name+' '+r2.status+' '+t2.slice(0,800));
+  }catch(e){log('### '+name+' EXC '+String(e));}
+ }
+ log('DONE');
+})();
+</script></body></html>
