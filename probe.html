@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><title>WRN894SYNC</title>
+<noscript>WRN894NOSCRIPT</noscript>
+</head><body>
+<div id="a">WRN894STATICMARK</div>
+<script>
+(function(){
+  var d=document.createElement('div');d.textContent='WRN894DOMMARK-A';document.body.appendChild(d);
+  try{
+    fetch('https://httpbin.org/anything?probe=894',{mode:'cors'})
+     .then(function(r){return r.text();})
+     .then(function(t){var e=document.createElement('div');e.textContent='WRN894ASYNC-FETCHOK-'+t.length;document.body.appendChild(e);})
+     .catch(function(err){var e=document.createElement('div');e.textContent='WRN894ASYNC-FETCHERR-'+String(err).slice(0,60);document.body.appendChild(e);});
+  }catch(e){}
+  setTimeout(function(){var e=document.createElement('div');e.textContent='WRN894TIMER-FIRED';document.body.appendChild(e);},1500);
+})();
+</script>
+</body></html>
