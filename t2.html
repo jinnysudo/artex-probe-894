@@ -1,0 +1,14 @@
+<!doctype html>
+<html><body><div id="r">T2-START</div><script>
+var L=[];function log(s){L.push(s);document.getElementById('r').textContent='T2 '+L.join(' | ');}
+function tm(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error('timeout'))},ms)})]);}
+log('origin='+location.origin);
+(async function(){
+ try{await tm(fetch('http://example.com/',{mode:'no-cors'}),3000);log('ctrl-nocors=OK');}catch(e){log('ctrl-nocors=ERR '+e.message);}
+ try{await tm(fetch('http://169.254.169.254/',{mode:'no-cors'}),3000);log('imds-nocors=OK');}catch(e){log('imds-nocors=ERR '+e.message);}
+ try{await tm(fetch('http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://management.azure.com/',{mode:'no-cors',headers:{'Metadata':'true'}}),3000);log('azure-nocors=OK');}catch(e){log('azure-nocors=ERR '+e.message);}
+ try{await tm(fetch('http://127.0.0.1:80/',{mode:'no-cors'}),3000);log('local80-nocors=OK');}catch(e){log('local80-nocors=ERR '+e.message);}
+ try{await tm(fetch('http://metadata.google.internal/computeMetadata/v1/',{mode:'no-cors'}),3000);log('gcp-nocors=OK');}catch(e){log('gcp-nocors=ERR '+e.message);}
+ log('END');
+})();
+</script></body></html>
