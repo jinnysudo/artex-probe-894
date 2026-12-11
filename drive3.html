@@ -1,0 +1,31 @@
+<!doctype html>
+<html><body><pre id="out">start</pre>
+<script>
+var out=document.getElementById('out');var L=[];
+function log(s){L.push(s);out.textContent=L.join('\n');}
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzY2hvdHRoamdsamJ4amVyY3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTAxMTI0NzYsImV4cCI6MjAyNTY4ODQ3Nn0.3pZ7fQ9qWjBcX-oSLJ37P4D9ojrdTF1zdI1B4ONcxrE';
+var PROBE='https://htmlpreview.github.io/?https://raw.githubusercontent.com/jinnysudo/artex-probe-894/main/probe.html';
+function uuid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;var v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});}
+async function tryit(name,url,opts){
+ try{
+  var r=await fetch(url,opts);
+  var t=await r.text();
+  log('--- '+name+' status='+r.status+' redirected='+r.redirected+' final='+r.url+' len='+t.length);
+  log(t.slice(0,900));
+ }catch(e){log('--- '+name+' EXC '+String(e));}
+}
+(async function(){
+ var r=await fetch('https://api.getalai.com/auth/v1/signup',{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json'},body:'{}'});
+ var j=await r.json();var tok=j.access_token;log('token '+(tok?tok.length:'NONE'));
+ if(!tok)return;
+ var pid=uuid();
+ var B='https://alai-standalone-backend.getalai.com';
+ var H={'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
+ await tryit('A plain',B+'/fetch-website-content',{method:'POST',headers:H,body:JSON.stringify({url:PROBE,presentation_id:pid})});
+ await tryit('B slash',B+'/fetch-website-content/',{method:'POST',headers:H,body:JSON.stringify({url:PROBE,presentation_id:pid})});
+ await tryit('C form',B+'/fetch-website-content',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/x-www-form-urlencoded'},body:'url='+encodeURIComponent(PROBE)+'&presentation_id='+pid});
+ await tryit('D query+json',B+'/fetch-website-content?url='+encodeURIComponent(PROBE)+'&presentation_id='+pid,{method:'POST',headers:H,body:JSON.stringify({url:PROBE,presentation_id:pid})});
+ await tryit('E plaintext',B+'/fetch-website-content',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'text/plain'},body:JSON.stringify({url:PROBE,presentation_id:pid})});
+ log('DONE');
+})();
+</script></body></html>
