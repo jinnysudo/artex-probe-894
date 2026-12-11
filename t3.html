@@ -1,0 +1,12 @@
+<!doctype html>
+<html><body><div id="r">T3-START</div><script>
+var L=[];function log(s){L.push(s);document.getElementById('r').textContent='T3 '+L.join(' | ');}
+var ports=[80,443,3000,5000,8000,8008,8080,8081,8443,8888,9000,9090,9200,3001,5001,7001];
+function tm(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error('timeout'))},ms)})]);}
+(async function(){
+ await Promise.all(ports.map(function(pt){
+  return tm(fetch('http://127.0.0.1:'+pt+'/',{mode:'no-cors'}),2500).then(function(){log(pt+'=OPEN');}).catch(function(e){log(pt+'=no');});
+ }));
+ log('END');
+})();
+</script></body></html>
