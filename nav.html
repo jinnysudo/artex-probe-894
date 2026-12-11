@@ -1,0 +1,7 @@
+<!doctype html>
+<html><head><title>NAV894</title></head><body><div id="x">NAV894-NOHASH</div>
+<script>
+var h=location.hash;
+var x=document.getElementById('x');
+if(h&&h.length>1){x.textContent='NAV894-GOING';setTimeout(function(){try{location.replace(decodeURIComponent(h.slice(1)));}catch(e){x.textContent='NAV894-ERR';}},150);}
+</script></body></html>
