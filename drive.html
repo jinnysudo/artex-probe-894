@@ -1,0 +1,27 @@
+<!doctype html>
+<html><body><pre id="out">start</pre>
+<script>
+var out=document.getElementById('out');var L=[];
+function log(s){L.push(s);out.textContent=L.join('\n');}
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzY2hvdHRoamdsamJ4amVyY3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTAxMTI0NzYsImV4cCI6MjAyNTY4ODQ3Nn0.3pZ7fQ9qWjBcX-oSLJ37P4D9ojrdTF1zdI1B4ONcxrE';
+var PROBE='https://cdn.jsdelivr.net/gh/jinnysudo/artex-probe-894@main/probe.html';
+(async function(){
+ try{
+  log('s0 GET openapi anonymous');
+  var r0=await fetch('https://alai-standalone-backend.getalai.com/openapi.json',{method:'GET'});
+  var t0=await r0.text();log('openapi '+r0.status+' '+t0.slice(0,200));
+ }catch(e){log('openapi ERR '+String(e));}
+ try{
+  log('s1 signup');
+  var r=await fetch('https://api.getalai.com/auth/v1/signup',{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json'},body:'{}'});
+  var t=await r.text();log('signup '+r.status+' '+t.slice(0,400));
+  var j=null;try{j=JSON.parse(t);}catch(e){}
+  var tok=(j&&j.access_token)||(j&&j.session&&j.session.access_token);
+  if(!tok){log('NO TOKEN');return;}
+  log('tokenlen '+tok.length);
+  log('s2 fetch-website-content');
+  var r2=await fetch('https://alai-standalone-backend.getalai.com/fetch-website-content',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({url:PROBE})});
+  var t2=await r2.text();log('fwc '+r2.status+' len '+t2.length);log('BODY>>>'+t2.slice(0,3000));
+ }catch(e){log('ERR '+String(e));}
+})();
+</script></body></html>
